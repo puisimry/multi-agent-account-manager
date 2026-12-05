@@ -132,6 +132,27 @@ jobs:
         with:
           workspaces: ./src-tauri -> target
       - run: npm ci
+      - name: Configure Maven Central mirror
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/jeda-mirror.gradle" <<'GRADLE_EOF'
+          beforeSettings { settings ->
+              settings.pluginManagement {
+                  repositories {
+                      maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+                      gradlePluginPortal()
+                      mavenCentral()
+                  }
+              }
+              settings.dependencyResolutionManagement {
+                  repositories {
+                      maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+                      google()
+                      mavenCentral()
+                  }
+              }
+          }
+          GRADLE_EOF
       - run: npm run tauri -- android init --ci --skip-targets-install
       - name: Build test APK
         if: env.APK_VARIANT == 'debug'
